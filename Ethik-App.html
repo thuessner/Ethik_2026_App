@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ethik-App</title>
+<meta name="claude:search" content="Eine Unterrichts-App für Philosophie und Ethik in der Grundschule, gegliedert in Themenbereiche, beginnend mit „Wir und das Tier“. Jede Stunde hat einen offenen Einstieg für den Beamer, Gesprächsfragen, Material, ein Tafelbild und einen Ablauf, dazu kleine Werkzeuge wie Tierkarten mit gutem oder schlechtem Gefühl, Pro-und-Contra-Streifen und Zuordnungen. Gestaltet wie eine griechische Vase: Terrakotta, schwarzfigurige Tiere und Mäanderbänder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom tool for primary school ethics: calm, dignified, readable from the back row
+   IDEA an Attic black-figure vase: terracotta field, black figures, meander borders; each lesson a tablet
+   PICTURE a frieze of black-figure animals (lion, horse, owl, dog, bull) walking across the header
+   COLOUR marble white ground, terracotta clay, black glaze, ochre for marks; green and red only for pro and contra
+   TYPE Cinzel (inscription capitals) for titles, Alegreya Sans for text
+   LAYOUT laptop: clay band with frieze, then lesson list or tabs in 1240px; phone: stacked, frieze cropped to centre */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#16120f);--ink:light-dark(#1d1612,#efe7dc);--clay:#c8642f;--clayd:#a24c1f;--glaze:#1b1310;--soft:light-dark(#f3e7dc,#2a1f19);--line:light-dark(#e3d6c9,#3d3129);--mut:light-dark(#6e6056,#ab9d90);--card:light-dark(#ffffff,#1e1814);--gr:light-dark(#2f7a46,#6cc08a);--rd:light-dark(#b3322b,#ef7d73);--ac:light-dark(#8a5a12,#e0b25c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body>.mae,body>header,#sub{flex:none}
+.sc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.sc>main{min-height:100%;display:flex;flex-direction:column}
+#sub:empty{display:none}
+#sub{width:100%;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;padding-top:14px;border-bottom:3px solid var(--glaze)}
+#sub .tabs{border:0;margin:0}
+#sub .nxt{margin-bottom:6px;font-size:16px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
+h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(22px,2.6vw,30px)}
+h2{font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:19px}
+p{margin:.35em 0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.mae{height:12px;background-color:var(--clay);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22' viewBox='0 0 40 22'%3E%3Cpath d='M0 19 H30 V3 H8 V14 H22 V8 H14' fill='none' stroke='%231b1310' stroke-width='3'/%3E%3C/svg%3E");background-repeat:repeat-x;background-size:22px 12px;border-block:3px solid var(--glaze)}
+.top{background:var(--clay);color:var(--glaze)}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-block:6px;font-size:16px}
+.nav a{text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:700}
+.nav a:hover,.nav a:focus-visible{background:rgba(27,19,16,.12);outline:none}
+.nav .home{font-family:'Cinzel',serif;font-size:19px;padding-left:0}
+.hero{padding-bottom:8px}
+.hero p{max-width:60ch;font-size:15px;line-height:1.35;margin:.2em 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.frieze{position:relative;height:clamp(60px,7vw,84px)}
+@media(max-width:700px){.head{grid-template-columns:1fr}.frieze{display:none}}
+.frieze svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+main{padding-block:18px 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;align-items:start}
+.home{flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}
+.unit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:clamp(8px,1.6vh,16px) 40px;background:var(--soft);border:1px solid var(--line);border-top:6px solid var(--clay);border-radius:4px;padding:clamp(14px,2.2vh,28px) clamp(18px,2.6vw,36px)}
+.unit .ul{display:flex;flex-direction:column;gap:6px}
+.unit h2{font-size:clamp(26px,min(3.4vw,5.4vh),46px)}
+.unit h2 a{color:var(--ink);text-decoration:none}
+.unit .fr{font-size:clamp(15px,min(1.3vw,2.3vh),19px);max-width:44ch;margin:0;color:var(--mut)}
+.lab{margin:0;font-size:14px;color:var(--clayd);font-weight:700}
+.nextb{margin-top:auto;font-size:clamp(15px,min(1.3vw,2.2vh),18px);border-top:1px solid var(--line);padding-top:clamp(8px,1.4vh,14px)}
+.nextb p{margin:.15em 0;color:var(--mut)}
+.nextb .t{font-family:'Cinzel',serif;font-size:clamp(19px,min(1.8vw,3vh),26px);display:block;margin-top:2px}
+.go,.go2{display:inline-flex;align-items:center;min-height:42px;padding:6px 18px;font-weight:700;border-radius:4px;text-decoration:none;margin:8px 10px 0 0}
+.go{background:var(--glaze);color:#f3e2cf}
+.go2{border:2px solid var(--line);color:var(--ink)}
+.go:focus-visible,.go2:focus-visible,.ulist a:focus-visible,.track a:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.ur{display:flex;flex-direction:column;gap:6px;min-height:0}
+.ulist{list-style:none;margin:0;padding:0;display:grid;overflow:auto;border-top:1px solid var(--line)}
+.ulist a{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;align-items:baseline;padding:clamp(4px,.9vh,9px) 4px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line);font-size:clamp(15px,min(1.3vw,2.3vh),18px)}
+.ulist a:hover{color:var(--clayd)}
+.ulist span{font-family:'Cinzel',serif;color:var(--clay);font-weight:700}
+.tr{grid-column:1/-1;display:grid;gap:6px}
+.track{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+.track a{height:clamp(24px,3.4vh,34px);display:grid;place-items:center;border-radius:3px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+.track a.d{background:var(--clay);color:#fff;border-color:var(--clay)}
+.track a.n{background:var(--glaze);color:#f3e2cf;border-color:var(--glaze)}
+.oth{font-size:16px;margin-bottom:6px;color:var(--mut)}
+.small{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.small .tcard{padding:10px 14px}
+.small .tcard h3{font-size:16px}
+.small .tcard small{margin-top:2px;font-size:14px}
+@media(max-width:760px){.unit{grid-template-columns:1fr}.home{grid-template-rows:auto auto}}
+.tcard{display:block;text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:16px 18px;background:var(--card);align-self:start}
+.tcard.on{border:0;background:var(--glaze);color:#f3e2cf;display:grid;gap:6px}
+.tcard.on h2{color:var(--clay);font-size:clamp(22px,2.4vw,28px)}
+.tcard.on:hover,.tcard.on:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+.tcard.off{border-style:dashed;color:var(--mut)}
+.tcard small{display:block;margin-top:6px;font-size:16px;opacity:.85}
+.sec{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-top:34px}
+.sec:first-child{margin-top:0}
+.lessons{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px}
+.lessons a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;text-decoration:none;padding:14px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card);height:100%}
+.lessons a:hover,.lessons a:focus-visible{border-color:var(--clay);outline:none;background:var(--soft)}
+.num{grid-row:span 2;font-family:'Cinzel',serif;font-size:26px;color:var(--clay);width:1.7em;text-align:center;border-right:2px solid var(--line)}
+.lessons .q{color:var(--mut);font-size:16px}
+.nx a{border:2px solid var(--clay);background:var(--soft)}
+.tag{display:inline-block;font-size:14px;padding:1px 9px;border-radius:3px;background:var(--clay);color:var(--glaze);font-weight:700;margin-left:6px;vertical-align:middle;font-family:'Alegreya Sans',sans-serif}
+.tag.opt{background:transparent;border:1px solid var(--mut);color:var(--mut)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:3px solid var(--glaze);margin-top:4px}
+.tabs button{border:0;background:none;padding:12px 16px;min-height:44px;cursor:pointer;color:var(--mut);font-weight:700;font-size:18px;border-radius:4px 4px 0 0}
+.tabs button[aria-selected=true]{background:var(--glaze);color:#f3e2cf}
+.tabs button:focus-visible{outline:3px solid var(--clay);outline-offset:-3px}
+.pane{padding-top:22px}
+.stage{background:var(--soft);border:3px solid var(--glaze);border-radius:4px;padding:clamp(20px,4vw,48px);display:grid;gap:18px;flex:1 0 auto;min-height:300px;align-content:center;position:relative}
+.stage.beam{position:fixed;inset:0;z-index:100;margin:0;width:100vw;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;padding:5vh 6vw 4vh;overflow:auto;background:var(--bg);font-size:clamp(20px,1.7vw,34px);align-content:safe center;gap:3vh;border-block:14px solid var(--clay)}
+body.beaming{overflow:hidden}
+.stage.beam .sub{font-size:1em;max-width:70ch}
+.stage.beam .btn{font-size:clamp(16px,1.1vw,22px)}
+.stage.beam .qrow button{font-size:clamp(17px,min(1.35vw,2.4vh),30px);min-height:0;padding:.6em .8em}
+.stage.beam .cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:1vh 1vw}
+.stage.beam .card{font-size:clamp(16px,min(1.35vw,2.3vh),30px)}
+.stage.beam .card .mk button{font-size:.9em;min-height:2.4em}
+.stage.beam .fsrow{position:fixed;top:22px;right:24px;z-index:101}
+.stage.beam .fsrow .btn{background:var(--bg);font-size:15px;min-height:36px;padding:4px 12px}
+@media(max-aspect-ratio:4/3){.stage.beam .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stage.beam .acard,.stage.beam .strip,.stage.beam .col h3{font-size:clamp(15px,min(1.3vw,2.2vh),28px)}
+.stage.beam .acard{min-height:0;padding:.45em .7em;line-height:1.25}
+.stage.beam .col{gap:.6vh;padding:1vh 1vw}
+.stage.beam .add input{font-size:clamp(17px,1.3vw,26px)}
+.impuls{font-family:'Cinzel',serif;font-weight:700;font-size:clamp(24px,3.2vw,42px);line-height:1.18;text-wrap:balance;max-width:26ch}
+.stage.beam .impuls{font-size:clamp(30px,min(4.4vw,8vh),96px);max-width:24ch}
+.sub{font-size:clamp(18px,1.8vw,22px);color:var(--mut);max-width:62ch}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 18px;border-radius:4px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:700}
+.btn.pri{background:var(--glaze);border-color:var(--glaze);color:#f3e2cf}
+.btn:focus-visible,.chip:focus-visible,.acard:focus-visible,.card button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.box{border:1px solid var(--line);border-radius:4px;padding:18px 20px;background:var(--card)}
+.qs{margin:0;padding-left:1.3em;display:grid;gap:12px;font-size:20px}
+.qs li::marker{color:var(--clay);font-weight:700}
+.rules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.rules li{padding:8px 12px;background:var(--soft);border-left:4px solid var(--clay);font-weight:700}
+.hint{color:var(--mut);font-size:16px}
+.mat{border:1px solid var(--line);border-radius:4px;padding:clamp(18px,3vw,32px);background:var(--card);max-width:900px}
+.mat h3{margin:20px 0 6px}
+.mat h3:first-child{margin-top:0}
+.mat blockquote{margin:8px 0;padding:10px 16px;border-left:4px solid var(--clay);background:var(--soft)}
+.mat ol{padding-left:1.4em;display:grid;gap:8px;margin:6px 0}
+.mine{font-size:16px;color:var(--mut);border:1px dashed var(--line);padding:8px 12px;border-radius:4px;margin-top:8px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.scroll{overflow-x:auto}
+.tafel{background:var(--glaze);color:#f3e2cf;border-radius:4px;padding:clamp(18px,3vw,36px);font-size:19px;border-block:10px solid var(--clay)}
+.tafel h3{color:var(--clay);margin-bottom:12px;font-size:24px}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.tg div{border:1.5px solid rgba(243,226,207,.35);border-radius:4px;padding:12px}
+.tafel b{color:#f0b27f}
+.time{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:10px 18px;align-items:baseline}
+.time .m{font-weight:700;color:var(--clay);white-space:nowrap;text-align:right}
+.time .p{font-weight:700}
+.sort{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;width:100%}
+.col{border:2px dashed var(--line);border-radius:4px;padding:12px;display:grid;gap:8px;align-content:start;min-height:110px;background:var(--card)}
+.col h3{font-size:17px}
+.acard{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--bg);cursor:pointer;text-align:left;min-height:44px}
+.collect{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;width:100%}
+.strip{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 12px;border-radius:3px;color:#fff;font-weight:700}
+.strip button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:3px;min-width:36px;min-height:36px;cursor:pointer}
+.s0{background:var(--gr)}.s1{background:var(--rd)}.s2{background:var(--clayd)}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.add input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:4px;background:var(--card);font-size:17px}
+.jobs{display:grid;gap:14px;width:100%}
+.qrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
+.qrow button{min-height:48px;padding:8px 12px;border:2px solid var(--glaze);border-radius:4px;background:var(--card);cursor:pointer;font-weight:700;text-align:left;line-height:1.2}
+.qrow button[aria-pressed=true]{background:var(--glaze);color:#f3e2cf}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));gap:10px}
+.card{border:2px solid var(--glaze);border-radius:4px;background:var(--card);display:grid;grid-template-rows:1fr auto;transition:opacity .2s}
+.card .tx{padding:8px 10px 6px;line-height:1.2}
+.card .tx b{display:block;font-family:'Cinzel',serif;font-size:1.05em}
+.card .tx span{color:var(--mut);font-size:.9em}
+.card .mk{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.card .mk button{border:0;background:none;min-height:40px;cursor:pointer;font-size:15px;font-weight:700;color:var(--mut)}
+.card .mk button+button{border-left:1px solid var(--line)}
+.card.g{border-color:var(--gr);background:color-mix(in srgb,var(--gr) 14%,var(--card))}
+.card.r{border-color:var(--rd);background:color-mix(in srgb,var(--rd) 14%,var(--card))}
+.card .mk button[aria-pressed=true]{color:#fff;background:var(--gr)}
+.card .mk button.neg[aria-pressed=true]{background:var(--rd)}
+.jobs.f .card{opacity:.35}
+.jobs.f .card.hi{opacity:1}
+.tally{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:700}
+.tally i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.vote{display:grid;gap:10px;width:100%;max-width:720px}
+.vrow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:12px;align-items:center}
+.vrow button{min-height:44px;border-radius:4px;border:2px solid var(--ink);background:var(--card);cursor:pointer;font-weight:700;text-align:left;padding:6px 12px}
+.bar{height:22px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--clay);transition:width .3s}
+.vrow b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.time{grid-template-columns:max-content minmax(0,1fr)}.time .t{grid-column:2}.vrow{grid-template-columns:minmax(0,1fr) 3em}.vrow .bar{grid-column:1/-1;grid-row:2}}
+@keyframes walk{50%{transform:translateY(-3px)}}
+.owl{animation:walk 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="mae"></div>
+<header class="top">
+  <div class="wrap head">
+    <div><nav class="nav" id="nav"><a class="home" href="#start">Ethik</a></nav>
+    <div class="hero" id="hero"><h1>Ethik</h1></div>
+    </div>
+  <div class="frieze" id="frieze" aria-hidden="true">
+    <svg viewBox="0 34 1200 154" preserveAspectRatio="xMidYMid meet">
+      <g fill="#1b1310" stroke="#1b1310">
+        <path d="M0 184 H1200" stroke-width="4"/>
+        <!-- Löwe -->
+        <g transform="translate(130 0)">
+          <path d="M-70 100 Q-60 80 -20 84 L40 82 Q62 84 64 104 L62 126 Q40 134 -10 132 Q-60 134 -68 120Z"/>
+          <path d="M-62 120 l6 62 h11 l-3 -60Z M-36 126 l2 56 h11 l0 -56Z M30 126 l-2 56 h11 l4 -56Z M50 120 l4 62 h11 l-4 -64Z"/>
+          <path d="M-68 104 Q-98 96 -92 70" fill="none" stroke-width="5"/><circle cx="-92" cy="66" r="8"/>
+          <circle cx="68" cy="84" r="31"/>
+          <path d="M70 72 L106 84 L100 106 L72 104Z"/>
+          <path d="M50 70 Q60 84 50 100 M60 62 Q74 84 62 108" fill="none" stroke="#c8642f" stroke-width="2"/>
+          <circle cx="88" cy="83" r="3" fill="#c8642f" stroke="none"/>
+          <path d="M-40 96 Q0 92 40 96" fill="none" stroke="#c8642f" stroke-width="1.6"/>
+        </g>
+        <!-- Pferd -->
+        <g transform="translate(370 0)">
+          <path d="M-60 96 Q-50 78 -10 80 L40 78 Q58 80 60 96 L58 116 Q20 124 -20 122 Q-56 122 -60 112Z"/>
+          <path d="M36 84 L64 34 Q70 24 80 28 L104 54 Q106 62 98 62 L80 52 L66 92Z"/>
+          <path d="M70 30 L72 14 L79 28Z"/>
+          <path d="M-54 112 l-4 70 h10 l6 -68Z M-30 118 l2 64 h10 l0 -64Z M36 116 l0 66 h10 l2 -66Z M52 110 l8 72 h10 l-6 -74Z"/>
+          <path d="M-60 92 Q-86 110 -80 152 Q-70 120 -58 102Z"/>
+          <path d="M62 40 L44 80" fill="none" stroke="#c8642f" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="84" cy="38" r="3" fill="#c8642f" stroke="none"/>
+          <path d="M-44 92 Q-8 86 34 92" fill="none" stroke="#c8642f" stroke-width="1.6"/>
+        </g>
+        <!-- Eule -->
+        <g transform="translate(600 0)">
+          <g class="owl">
+            <ellipse cx="0" cy="128" rx="32" ry="46"/>
+            <path d="M-28 92 L-24 66 L-8 86Z M28 92 L24 66 L8 86Z"/>
+            <circle cx="-12" cy="100" r="11" fill="#c8642f" stroke="none"/><circle cx="12" cy="100" r="11" fill="#c8642f" stroke="none"/>
+            <circle cx="-12" cy="100" r="5"/><circle cx="12" cy="100" r="5"/>
+            <path d="M-4 112 L0 122 L4 112Z" fill="#c8642f" stroke="none"/>
+            <path d="M-16 136 q8 6 16 0 q8 6 16 0 M-16 150 q8 6 16 0 q8 6 16 0" fill="none" stroke="#c8642f" stroke-width="1.6"/>
+            <path d="M-10 174 v8 M10 174 v8" stroke-width="4"/>
+          </g>
+          <path d="M-70 60 a8 8 0 1 0 0.1 0 M70 60 a8 8 0 1 0 0.1 0" fill="none" stroke-width="3"/>
+        </g>
+        <!-- Hund -->
+        <g transform="translate(840 0)">
+          <path d="M-56 110 Q-50 94 -14 96 L30 94 Q48 96 50 112 L48 130 Q10 136 -18 134 Q-52 134 -56 124Z"/>
+          <path d="M38 104 L52 80 L62 82 L88 96 L86 108 L58 114Z"/>
+          <path d="M52 82 L54 62 L64 82Z"/>
+          <path d="M-50 124 l-2 58 h10 l4 -56Z M-28 130 l2 52 h10 l0 -52Z M28 130 l-2 52 h10 l2 -52Z M42 124 l6 58 h10 l-4 -60Z"/>
+          <path d="M-54 110 Q-80 96 -72 72" fill="none" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="68" cy="92" r="2.8" fill="#c8642f" stroke="none"/>
+          <path d="M44 104 Q50 110 56 112" fill="none" stroke="#c8642f" stroke-width="1.6"/>
+        </g>
+        <!-- Stier -->
+        <g transform="translate(1080 0)">
+          <path d="M-72 92 Q-66 72 -20 74 L40 74 Q62 76 66 96 L64 124 Q20 136 -20 134 Q-64 134 -72 120Z"/>
+          <path d="M56 82 L94 94 L98 122 L84 126 L60 112Z"/>
+          <path d="M72 84 Q76 62 94 62 Q82 70 80 88Z"/>
+          <path d="M-64 120 l0 62 h12 l2 -58Z M-40 128 l0 54 h12 l0 -54Z M30 128 l0 54 h12 l0 -54Z M50 120 l2 62 h12 l-2 -64Z"/>
+          <path d="M-72 96 Q-84 120 -80 150" fill="none" stroke-width="4"/><path d="M-84 146 l4 14 l4 -14Z"/>
+          <circle cx="80" cy="96" r="3" fill="#c8642f" stroke="none"/>
+          <path d="M-10 78 Q-4 106 -12 132" fill="none" stroke="#c8642f" stroke-width="1.6"/>
+        </g>
+        <!-- Rosetten -->
+        <g fill="#1b1310" stroke="none"><circle cx="250" cy="44" r="5"/><circle cx="490" cy="40" r="5"/><circle cx="720" cy="44" r="5"/><circle cx="960" cy="40" r="5"/><circle cx="20" cy="44" r="5"/><circle cx="1180" cy="44" r="5"/></g>
+      </g>
+    </svg>
+  </div>
+</div>
+</header>
+<div class="mae"></div>
+<div class="wrap" id="sub"></div>
+<div class="sc" id="sc"><main class="wrap" id="app"></main></div>
+
+<script>
+{
+const RULES=['Ausreden lassen','Freundlich sein','Gut zuhören','Meinung begründen'];
+const T={tiere:{name:'Wir und das Tier',frage:'Können Tiere denken? Können wir mit ihnen befreundet sein? Und was dürfen wir mit ihnen machen?',
+intro:'Von Aristoteles über Freundschaft mit Tieren bis zu Singer und Kant. Jede Stunde beginnt mit einem offenen Einstieg für den Beamer.',
+stunden:[
+{id:1,done:1,titel:'Können Tiere denken?',q:'Aristoteles und die besondere Aufgabe von Pflanze, Tier und Mensch',
+ ein:{impuls:'Können Tiere denken?',sub:'Erst still nachdenken. Dann: Daumen hoch, Daumen runter oder Daumen in die Mitte.'},
+ disk:['Woran merkst du, dass ein Tier etwas will?','Denkt ein Hund anders als ein Mensch?','Was kann eine Pflanze, was kann ein Tier, was kann ein Mensch?','Was kann nur der Mensch?'],
+ mat:[['Aristoteles','Aristoteles lebte vor etwa 2400 Jahren in Griechenland. Er fragte: Was kann jedes Lebewesen auf seine eigene Weise? Das nannte er das <b>Ergon</b>, die eigene Aufgabe oder Leistung.'],['Drei Stufen','Pflanzen ernähren sich und wachsen. Tiere können das auch, aber sie spüren außerdem etwas und bewegen sich. Der Mensch kann all das und noch etwas: Er denkt nach, spricht und fragt „Warum?“.']],
+ aufg:['Ordne zu: Was kann die Pflanze, das Tier, der Mensch?','Was ist nach Aristoteles die besondere Aufgabe des Menschen?','Stimmst du Aristoteles zu? Kennst du Tiere, die auch nachdenken?'],
+ tafel:{t:'Was kann jedes Lebewesen?',k:[['Pflanze','wächst, <b>ernährt sich</b>'],['Tier','wächst, ernährt sich, <b>spürt, bewegt sich</b>'],['Mensch','alles davon und <b>denkt nach</b>, spricht']],f:'Ergon: die eigene Aufgabe eines Lebewesens.'},
+ ablauf:[[5,'Einstieg','Impulsfrage, Daumenabfrage'],[10,'Gespräch','Erfahrungen mit Tieren sammeln'],[20,'Erarbeitung','Aristoteles: Stufen zuordnen'],[10,'Abschluss','Tafelbild, Unterschiede festhalten']]},
+{id:2,done:1,titel:'Mein Lieblingstier',q:'Zeichnen, im Sitzkreis vergleichen, Überleitung zur Freundschaft',
+ ein:{impuls:'Welches Tier ist dein Lieblingstier?',sub:'Denk an ein ganz bestimmtes Tier, das du kennst. Zeichne es ordentlich. Ihr habt 15 Minuten Zeit.',widget:'collect',cols:['Was wir an unseren Lieblingstieren mögen']},
+ disk:['Warum ist dieses Tier dein Lieblingstier?','Welche Eigenschaften haben unsere Tiere gemeinsam?','Bist du mit diesem Tier befreundet? Warum?'],
+ mat:[['Zeichnung','Weißes Papier, ein konkretes Tier, das das Kind kennt (zum Beispiel der Hund der Oma, nicht „ein Hund“).']],
+ aufg:['Zeichne dein Lieblingstier ordentlich.','Lege dein Bild in den Sitzkreis.','Erzähle: Warum ist dieses Tier dein Lieblingstier?'],
+ tafel:{t:'Unsere Lieblingstiere',k:[['Eigenschaften','weich, lustig, treu, schlau …'],['Gemeinsam','Wir haben eine <b>Beziehung</b> zu diesen Tieren.'],['Frage','Ist das schon <b>Freundschaft</b>?']],f:'Bist du mit deinem Lieblingstier befreundet?'},
+ ablauf:[[15,'Zeichnen','Lieblingstier ordentlich zeichnen'],[15,'Sitzkreis','Bilder auslegen, Eigenschaften vergleichen'],[10,'Gespräch','Überleitung: Bist du mit diesem Tier befreundet?'],[5,'Abschluss','Warme Dusche']]},
+{id:3,done:1,titel:'Kann man mit Tieren befreundet sein?',q:'Pro- und Contra-Streifen in Rot und Grün',
+ ein:{impuls:'Kann man mit einem Tier befreundet sein?',sub:'Schreibe deinen Grund auf einen Streifen: grün heißt ja, rot heißt nein.',widget:'collect',cols:['Ja, weil …','Nein, weil …']},
+ disk:['Was ist ein Freund oder eine Freundin?','Kann ein Tier dich vermissen?','Kann man mit einer Spinne befreundet sein? Mit einem Hai? Mit einer Kuh?','Warum geht es bei manchen Tieren und bei anderen nicht?'],
+ mat:[['Material','Grüne und rote Papierstreifen, dazu Bilder von weiteren Tieren (zum Beispiel Spinne, Goldfisch, Pferd, Löwe, Kuh, Wellensittich), die in die Mitte gelegt werden.']],
+ aufg:['Schreibe einen Grund auf einen Streifen: grün für ja, rot für nein.','Lege deinen Streifen in die Mitte und lies ihn vor.','Wähle ein anderes Tierbild: Kann man mit diesem Tier befreundet sein?'],
+ tafel:{t:'Freundschaft mit Tieren?',k:[['Ja','Tiere sind treu, spielen mit uns, trösten uns.'],['Nein','Tiere können nicht <b>sprechen</b>, manche sind gefährlich.'],['Kommt darauf an','Auf das <b>Tier</b> und darauf, wie wir es behandeln.']],f:'Freundschaft braucht Vertrauen auf beiden Seiten.'},
+ ablauf:[[5,'Einstieg','Impulsfrage im Sitzkreis'],[15,'Streifen','Gründe auf rote und grüne Streifen, in die Mitte legen'],[15,'Weitere Tiere','Tierbilder auslegen, diskutieren'],[10,'Abschluss','Ergebnisse sichern, warme Dusche']]},
+{id:4,done:1,opt:1,titel:'Wir lernen diskutieren',q:'Gesprächsregeln, Mind-Map, zwei Kinder diskutieren vorne',
+ ein:{impuls:'Was ist eine Diskussion?',sub:'Zwei Kinder diskutieren vorne. Ein Kind passt auf die Regeln auf und sagt, wer sprechen darf.',widget:'collect',cols:['Mind-Map: Können Menschen und Tiere eine richtige Freundschaft haben?','Mind-Map: Ist es in Ordnung, wilde Tiere als Haustiere zu halten?']},
+ disk:['Können Menschen und Tiere eine richtige Freundschaft haben?','Ist es in Ordnung, wilde Tiere als Haustiere zu halten?'],
+ mat:[['Mind-Map','Weißes Papier, in der Mitte die Frage, rundherum Pro- und Contra-Gründe.'],['Rollen','Zwei Kinder diskutieren. Ein Kind passt auf die Regeln auf und gibt das Rederecht.']],
+ aufg:['Sammle Gründe, warum man mit Tieren befreundet sein kann, und Gründe dagegen.','Diskutiert zu zweit vorne. Die Klasse achtet auf die Regeln.'],
+ tafel:{t:'Unsere Diskussionsregeln',k:RULES.map((r,i)=>[String(i+1),r]),f:'Eine Diskussion ist kein Streit: Wir tauschen Gründe aus.'},
+ ablauf:[[5,'Einstieg','Was ist eine Diskussion? Regeln erarbeiten'],[15,'Mind-Map','Gründe sammeln zu einer der beiden Fragen'],[20,'Diskussion','Zwei Kinder vorne, ein Kind leitet'],[5,'Abschluss','Warme Dusche']]},
+{id:5,done:1,titel:'Der Affe und wir',q:'Gemeinsamkeiten, Unterschiede, Verständigung',
+ ein:{stumm:'Schau dir das Bild genau an.',impuls:'Warum kannst du dich in den Affen hineinversetzen?',sub:'Schau dir den Affen an. Was fällt dir auf? Was fühlst du?',widget:'reveal'},
+ disk:['Was löst der Affe in euch aus?','In welchen Punkten ähnelt ihr dem Affen? In welchen nicht?','Können wir uns mit Tieren verständigen?','Was bedeutet in diesem Fall „verständigen“?'],
+ mat:[['Tabelle','Gemeinsamkeiten und Unterschiede zwischen uns und dem Affen.'],['Arbeitsblatt','Eigenes Arbeitsblatt zur Verständigung zwischen Mensch und Tier austeilen und beantworten lassen.']],
+ aufg:['Fülle die Tabelle aus: Worin ähnelst du dem Affen, worin nicht?','Bearbeite das Arbeitsblatt.','Wir besprechen das Arbeitsblatt gemeinsam.'],
+ widget2:{widget:'collect',cols:['Da ähneln wir dem Affen','Da ähneln wir ihm nicht']},
+ tafel:{t:'Mensch und Affe',k:[['Gemeinsam','Gefühle, Gesichtsausdruck, Hände, Familie'],['Verschieden','Sprache, Schrift, Kleidung, Schule'],['Verständigen','Ohne Worte: mit <b>Blicken, Lauten, Gesten</b>']],f:'Wir können uns mit Tieren verständigen, auch ohne Sprache.'},
+ ablauf:[[5,'Einstieg','Bild des Affen, Kinder äußern sich'],[10,'Gespräch','Warum können wir uns hineinversetzen?'],[10,'Tabelle','Gemeinsamkeiten und Unterschiede'],[15,'Arbeitsblatt','Arbeitsblatt bearbeiten und besprechen'],[5,'Abschluss','Eventuell warme Dusche']]},
+{id:6,titel:'Darf ich Tiere nutzen?',q:'Tiere und ihre Aufgaben: Wann haben wir ein gutes Gefühl, wann ein schlechtes?',
+ ein:{impuls:'Darf ich Tiere nutzen?',sub:'Welche Aufgabe hat das Tier? Hast du dabei ein gutes oder ein schlechtes Gefühl?',widget:'jobs'},
+ disk:['Bei welchem Tier hast du ein gutes Gefühl? Warum?','Bei welchem Tier hast du ein schlechtes Gefühl? Warum?','Wann ist es in Ordnung, ein Tier zu nutzen? Wann nicht?','Welche Tiere nutzen wir nicht? Warum nicht?'],
+ mat:[['Für dich: Fragen zu den einzelnen Fotos','In der Mitte liegen Fotos von Tieren, die wir nutzen. Die App fasst die Fragen in vier großen Fragen zusammen. Hier stehen die Fragen zu jedem einzelnen Foto, falls du nachfragen willst.']],
+ m1:true,
+ aufg:['Schau dir die Tiere und ihre Aufgaben an.','Bei welchem Tier hast du ein gutes Gefühl, bei welchem ein schlechtes? Erkläre, warum.','Sprecht über die vier großen Fragen.'],
+ tafel:{t:'Darf ich Tiere nutzen?',k:[['Essen und Kleidung','Milch, Eier, Fleisch, Wolle'],['Arbeit und Hilfe','Kutsche, Schlitten, Polizei, Blindenhund'],['Spaß und Geld','Zirkus, Kutschfahrt, Jagd'],['Forschung','Medikamente testen']],f:'Gutes Gefühl, wenn es dem Tier <b>gut geht</b>. Schlechtes Gefühl, wenn das Tier <b>leidet</b>.'},
+ ablauf:[[5,'Einstieg','Fotos in die Mitte legen, still betrachten. Leitfrage an der Tafel.'],[15,'Gefühle','Kinder wählen ein Tier mit gutem und eines mit schlechtem Gefühl, begründen. An der Tafel markieren.'],[15,'Vier große Fragen','Eine Frage antippen, die passenden Tiere leuchten auf. Darüber diskutieren.'],[5,'Ergebnis','Wann ist es in Ordnung, ein Tier zu nutzen?'],[5,'Abschluss','Weiterführend: Welche Tiere nutzen wir nicht? Warme Dusche']]},
+{id:7,titel:'Der Zoolöwe',q:'Geht es dem Löwen im Zoo gut? Was braucht ein Tier zum Wohlfühlen?',
+ ein:{stumm:'Ein Löwe lebt im Zoo.',impuls:'Geht es dem Löwen im Zoo gut?',sub:'Schau dir den Löwen in Ruhe an. Was denkst du?',widget:'reveal'},
+ widget2:{widget:'vote',opts:['Ja, ihm geht es gut','Ein bisschen','Nein, ihm geht es nicht gut','Ich weiß es nicht']},
+ disk:['Was braucht ein Löwe, um sich wohlzufühlen?','Kann ein Löwe im Zoo traurig sein oder leiden? Woran würdest du das merken?','Wofür nutzen wir den Löwen im Zoo? Denk an die letzte Stunde.','Ist der Zoo für den Löwen da oder für uns?'],
+ mat:[['Vorläufige Aufgaben','Diese Aufgaben gelten, bis dein eigenes Arbeitsblatt zum Zoolöwen hier eingearbeitet ist.']],
+ aufg:['Fülle die Sprechblase des Löwen aus: Wie geht es mir im Zoo?','Was braucht ein Löwe, damit es ihm gut geht? Schreibe drei Dinge auf.','Was müsste ein guter Zoo für den Löwen tun?'],
+ tafel:{t:'Der Zoolöwe',k:[['Was ein Löwe braucht','Platz, Bewegung, andere Löwen, Jagen, Ruhe'],['Im Zoo','Futter, Schutz, Tierarzt, aber <b>wenig Platz</b>'],['Frage','Kann der Löwe sich <b>wohlfühlen</b>?']],f:'Können Tiere leiden? Darüber denkt Peter Singer nach.'},
+ ablauf:[[5,'Einstieg','Bild des Löwen, stummer Impuls, Abstimmung'],[10,'Gespräch','Was braucht ein Löwe?'],[20,'Arbeitsblatt','Sprechblase des Löwen, was ein Löwe braucht'],[10,'Abschluss','Vorstellen, warme Dusche']]},
+{id:8,titel:'Tiere in unserem Leben',q:'Zoo: was gut, was nicht? Peter Singer, Sprechblase, Plakat',
+ ein:{impuls:'Wo bist du schon Tieren begegnet?',sub:'Zu Hause, bei Freunden, auf dem Bauernhof, im Zoo … Danach: Was findet ihr gut am Zoo, was nicht?',widget:'collect',cols:['Am Zoo finde ich gut …','Am Zoo finde ich nicht gut …']},
+ disk:['Erinnert ihr euch an den Zoolöwen? Kann ein Tier leiden?','Wo hattest du Kontakt mit Tieren?','Was findest du gut an Zoos, was nicht?'],
+ mat:[['Peter Singer','Eigener Text von Peter Singer: lesen, Sprechblase ausfüllen (Was sagt Singer?), dann ein Plakat gestalten.']],
+ aufg:['Lies den Text von Peter Singer.','Fülle die Sprechblase aus: Was würde Peter Singer sagen?','Gestaltet in Gruppen ein Plakat zu Singers Sichtweise.'],
+ tafel:{t:'Peter Singer',k:[['Wer?','Ein Philosoph aus Australien, geboren 1946.'],['Er sagt','Tiere können <b>leiden</b> und wollen sich <b>wohlfühlen</b>.'],['Darum','Man darf Tiere <b>nicht quälen</b>.']],f:'Nicht die Frage, ob Tiere denken können, ist wichtig, sondern ob sie leiden können.'},
+ ablauf:[[10,'Einstieg','Kontakt mit Tieren, Rückblick Zoolöwe: Zoo gut und nicht gut'],[10,'Text','Singer-Text lesen, Sprechblase'],[20,'Plakat','Plakate in Gruppen gestalten'],[5,'Abschluss','Aufräumen, Ausblick']]},
+{id:9,titel:'Peter Singer: Tiere können leiden',q:'Plakate vorstellen, Texte für den Zirkusdirektor',
+ ein:{stumm:'Ein Bär muss im Zirkus Kunststücke vorführen.',impuls:'Was würde Peter Singer dem Zirkusdirektor sagen?',sub:'Schau dir das Bild in Ruhe an. Wie geht es dem Bären?',widget:'reveal'},
+ disk:['Was meint Singer mit „leiden“?','Woran erkennt man, dass ein Tier sich wohlfühlt?','Leidet der Bär im Zirkus? Woran sieht man das?'],
+ mat:[['Plakate','Die Gruppen stellen ihre Plakate zu Singer vor.'],['Brief an den Zirkusdirektor','Die Kinder schreiben einen kurzen Text an den Zirkusdirektor aus Sicht von Peter Singer.']],
+ aufg:['Stellt euer Plakat vor.','Schreibe einen Text an den Zirkusdirektor: Was würde Peter Singer ihm sagen?'],
+ tafel:{t:'Singers Sichtweise',k:[['Tiere','können leiden und wollen sich wohlfühlen'],['Darum','darf man Tiere <b>nicht quälen</b>'],['Zirkus','Kunststücke unter Zwang: Leid für unser Vergnügen?']],f:'Leidensfähigkeit ist der Maßstab.'},
+ ablauf:[[15,'Plakate','Vorstellen der Plakate'],[10,'Gespräch','Singers Sichtweise besprechen'],[15,'Schreiben','Text an den Zirkusdirektor'],[5,'Abschluss','Warme Dusche']]},
+{id:10,titel:'Kant: gebrauchen, nicht missbrauchen',q:'Kants Ansicht, ein Artikel, Unterschied zu Singer',
+ ein:{stumm:'Man darf Tiere gebrauchen …',impuls:'„Man darf Tiere gebrauchen, aber nicht missbrauchen.“',sub:'Das hat Immanuel Kant gesagt. Was meinst du: Wie geht der Satz weiter?',widget:'reveal'},
+ disk:['Was ist der Unterschied zwischen gebrauchen und missbrauchen?','Was ist der Unterschied zu Singer?','Was würde Kant zum Artikel sagen? Würde er es gut finden oder eher nicht?','Sollte man das machen oder nicht?'],
+ mat:[['Vorlesen','Kinder lesen ihre Texte für den Zirkusdirektor vor.'],['Immanuel Kant','Kant lebte vor etwa 250 Jahren in Königsberg. Er meinte: Tiere haben keine Vernunft, deshalb darf man sie gebrauchen. Aber man darf sie nicht missbrauchen und nicht grausam zu ihnen sein.'],['Artikel','Eigener Zeitungsartikel: gemeinsam lesen.']],
+ aufg:['Aufgabe 1 besprechen wir gemeinsam.','Aufgabe 2 bearbeitest du allein.'],
+ tafel:{t:'Kant und Singer',k:[['Kant','Tiere haben keine <b>Vernunft</b>. Gebrauchen ja, missbrauchen nein.'],['Singer','Tiere können <b>leiden</b>. Darum nicht quälen.'],['Frage','Warum ist es bei beiden falsch, Tiere zu quälen?']],f:'Gleiches Ergebnis, verschiedene Gründe.'},
+ ablauf:[[10,'Einstieg','Texte für den Zirkusdirektor vorlesen, Kant-Zitat'],[10,'Kant','Ansicht Kants lesen, Unterschied zu Singer'],[10,'Artikel','Artikel lesen: Was würde Kant sagen?'],[10,'Aufgaben','Aufgabe 1 gemeinsam, Aufgabe 2 allein'],[5,'Abschluss','Warme Dusche']]},
+{id:11,titel:'Kant oder Singer?',q:'Anthropozentrisch und pathozentrisch zuordnen',
+ ein:{impuls:'Wer hat das gesagt: Kant oder Singer?',sub:'Tippe eine Karte an. Sie wandert dann in die nächste Spalte.',widget:'sort',cols:['Noch offen','Anthropozentrisch: der Mensch im Mittelpunkt','Pathozentrisch: das Leiden im Mittelpunkt'],items:['Tiere haben keine Vernunft.','Tiere können Schmerzen fühlen.','Man darf Tiere gebrauchen, aber nicht missbrauchen.','Tiere wollen sich wohlfühlen.','Wer Tiere quält, wird auch zu Menschen gemein.','Ein Tier zu quälen ist falsch, weil das Tier leidet.','Immanuel Kant','Peter Singer']},
+ disk:['Was haltet ihr von der Ansicht Kants?','Was ist der Unterschied zwischen den beiden Sichtweisen?','Welche Sichtweise findest du überzeugender? Warum?'],
+ mat:[['Vorlesen','Kinder lesen ihre Texte zu Kants Ansicht vor.'],['Text','Eigener Text zu den beiden Sichtweisen austeilen und lesen lassen.']],
+ aufg:['Lies den Text.','Ordne zu: Wer gehört zur anthropozentrischen, wer zur pathozentrischen Sichtweise?','Bearbeitet die Aufgaben gemeinsam mündlich.','Schreibe das Tafelbild ab.'],
+ tafel:{t:'Zwei Sichtweisen',k:[['Anthropozentrisch','griech. <b>anthropos</b> = Mensch. Der Mensch steht im Mittelpunkt. (Kant)'],['Pathozentrisch','griech. <b>pathos</b> = Leiden. Wer leiden kann, zählt. (Singer)']],f:'Beide Wörter kommen aus dem Griechischen.'},
+ ablauf:[[10,'Einstieg','Texte zu Kant vorlesen, Unterschied beschreiben'],[10,'Text','Text austeilen und lesen'],[15,'Tafelbild','Anthropozentrisch und pathozentrisch zuordnen'],[10,'Sicherung','Aufgaben mündlich, Tafelbild abschreiben']]},
+]}};
+const M1=[['Pferdekutsche',['Darf man Tiere zum Geldverdienen nutzen?','Darf man Tiere zum Vergnügen nutzen?']],['Polizeihund',['Darf man Tiere zum Schutz einsetzen, z. B. einen Polizeihund oder einen Rettungshund?']],['Schlittenhund',['Darf man Tiere nutzen, um sie arbeiten zu lassen?','Darf man Tiere zum Vergnügen nutzen?']],['Zirkus',['Darf man Tiere zum Vergnügen nutzen?','Darf man Tiere zum Geldverdienen nutzen?']],['Milchkühe',['Darf man Tiere als Nahrungsquelle nutzen?']],['Hühner',['Darf man Tiere als Nahrungsquelle nutzen?']],['Kind kuschelt mit Hund',['Darf man Tiere zum Vergnügen nutzen?']],['Schweine',['Darf man Tiere als Nahrungsquelle nutzen?']],['Labortiere',['Darf man Tiere zur Forschung nutzen?']],['Schaf',['Darf man Tiere für Kleidung nutzen?','Darf man Tiere als Nahrungsquelle nutzen?']],['Hirsch',['Darf man Tiere als Dekoration nutzen?','Darf man Tiere als Nahrungsquelle nutzen?','Darf man Tiere zum Vergnügen nutzen?']],['Blindenhund',['Darf man Tiere nutzen, wenn man Hilfe braucht, z. B. einen Blindenhund?']]];
+const BIGQ=[['Darf man Tiere für Essen und Kleidung nutzen?'],['Darf man Tiere arbeiten lassen oder sich helfen lassen?'],['Darf man Tiere zum Spaß oder für Geld nutzen?'],['Darf man Tiere für die Forschung nutzen?']];
+const JOBS=[['Pferd','zieht die Kutsche',[1,2]],['Polizeihund','hilft der Polizei',[1]],['Schlittenhund','zieht den Schlitten',[1,2]],['Bär im Zirkus','macht Kunststücke',[2]],['Milchkuh','gibt uns Milch',[0]],['Huhn','legt Eier für uns',[0]],['Hund','wird gestreichelt',[2]],['Schwein','wird zu Fleisch',[0]],['Labormaus','testet Medikamente',[3]],['Schaf','gibt uns Wolle',[0]],['Hirsch','wird gejagt',[0,2]],['Blindenhund','führt blinde Menschen',[1]]];
+const CUR='tiere';
+const OTHER=['Freundschaft','Glück','Gerechtigkeit','Wahrheit und Lüge'];
+const app=document.getElementById('app'),sub=document.getElementById('sub'),sc=document.getElementById('sc'),nav=document.getElementById('nav'),hero=document.getElementById('hero'),fr=document.getElementById('frieze');
+const store={get(k,d){try{const v=localStorage.getItem('ethik:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ethik:'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tab='ein';
+const TABS=[['ein','Einstieg'],['disk','Gespräch'],['mat','Material'],['tafel','Tafelbild'],['ablauf','Ablauf']];
+
+function crumbs(p){nav.innerHTML='<a class="home" href="#start">Ethik</a>'+p.map(([h,t])=>'<span>›</span><a href="#'+h+'">'+t+'</a>').join('')}
+
+function home(){
+ nav.innerHTML='';fr.hidden=false;sub.innerHTML='';
+ hero.innerHTML='<h1>Ethik</h1><p>Themenbereiche für Philosophie und Ethik in der Grundschule.</p>';
+ const k=CUR,t=T[k],open=t.stunden.filter(x=>!x.done),nx=open[0],done=t.stunden.filter(x=>x.done).length;
+ const others=Object.keys(T).filter(x=>x!==k).map(x=>'<a class="tcard" href="#'+x+'"><h3>'+T[x].name+'</h3><small>'+T[x].stunden.length+' Stunden</small></a>').join('')+OTHER.map(n=>'<div class="tcard off"><h3>'+n+'</h3><small>noch leer</small></div>').join('');
+ app.innerHTML='<div class="home"><section class="unit"><div class="ul"><p class="lab">Aktuelle Einheit</p><h2><a href="#'+k+'">'+t.name+'</a></h2><p class="fr">'+t.frage+'</p>'+(nx?'<div class="nextb"><p class="lab">Als Nächstes: Stunde '+nx.id+'</p><b class="t">'+nx.titel+'</b><p>'+nx.q+'</p><a class="go" href="#'+k+'-'+nx.id+'">Stunde öffnen</a><a class="go2" href="#'+k+'">Alle Stunden</a></div>':'')+'</div><div class="ur"><p class="lab">Danach</p><ul class="ulist">'+open.slice(1).map(x=>'<li><a href="#'+k+'-'+x.id+'"><span>'+x.id+'</span>'+x.titel+'</a></li>').join('')+'</ul></div><div class="tr"><p class="lab">'+done+' von '+t.stunden.length+' Stunden gehalten</p><div class="track" style="--n:'+t.stunden.length+'">'+t.stunden.map(x=>'<a href="#'+k+'-'+x.id+'" class="'+(x.done?'d':'')+(nx&&x.id===nx.id?' n':'')+'" title="'+x.titel+'">'+x.id+'</a>').join('')+'</div></div></section><div><h3 class="oth">Weitere Themenbereiche</h3><div class="small">'+others+'</div></div></div>';
+}
+
+function topic(k){
+ const t=T[k];crumbs([[k,t.name]]);fr.hidden=false;sub.innerHTML='';
+ hero.innerHTML='<h1>'+t.name+'</h1><p>'+t.intro+'</p>';
+ const li=s=>'<li><a href="#'+k+'-'+s.id+'"><span class="num">'+s.id+'</span><h3>'+s.titel+(s.opt?' <span class="tag opt">optional</span>':'')+'</h3><span class="q">'+s.q+'</span></a></li>';
+ app.innerHTML='<div class="sec"><h2>Als Nächstes</h2><span class="hint">In dieser Reihenfolge geplant</span></div><ul class="lessons nx">'+t.stunden.filter(s=>!s.done).map(li).join('')+'</ul><div class="sec"><h2>Bisherige Stunden</h2><span class="hint">Zum Wiederholen oder für das nächste Schuljahr</span></div><ul class="lessons">'+t.stunden.filter(s=>s.done).map(li).join('')+'</ul>';
+}
+
+function lesson(k,id){
+ const t=T[k],s=t.stunden.find(x=>x.id==id);if(!s)return topic(k);
+ crumbs([[k,t.name],[k+'-'+id,'Stunde '+id]]);fr.hidden=false;
+ hero.innerHTML='<h1>'+s.titel+'</h1><p>'+s.q+'</p>';
+ sub.innerHTML='<div class="tabs" role="tablist">'+TABS.map(([v,n])=>'<button role="tab" data-t="'+v+'" aria-selected="'+(v===tab)+'">'+n+'</button>').join('')+'</div>'+nextLink(k,s);app.innerHTML='';sc.scrollTop=0;
+ sub.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;lesson(k,id)});
+ const p=app,key=k+s.id;
+ if(tab==='ein'){
+  const e=s.ein;
+  p.innerHTML='<div class="stage" id="stage"><div class="impuls" id="imp">'+(e.stumm||e.impuls)+'</div><div class="sub">'+e.sub+'</div><div id="w"></div><div class="btns fsrow"><button class="btn" id="fs">Vollbild für den Beamer</button></div></div>';
+  if(e.widget)widget(document.getElementById('w'),e,key+'a',document.getElementById('imp'));else document.getElementById('w').remove();
+  const st=document.getElementById('stage');
+  const fsb=document.getElementById('fs');
+  const setBeam=on=>{st.classList.toggle('beam',on);document.body.classList.toggle('beaming',on);fsb.textContent=on?'Vollbild beenden':'Vollbild für den Beamer'};
+  fsb.onclick=()=>{const on=!st.classList.contains('beam');setBeam(on);const d=document.documentElement;try{if(on&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(x){}};
+  document.onfullscreenchange=()=>{if(!document.fullscreenElement&&st.isConnected&&st.classList.contains('beam'))setBeam(false)};
+  document.onkeydown=ev=>{if(ev.key==='Escape'&&st.isConnected&&st.classList.contains('beam'))setBeam(false)};
+ }
+ if(tab==='disk'){
+  p.innerHTML='<div class="cols"><div class="box"><h3>Gesprächsfragen</h3><ol class="qs" style="margin-top:10px">'+s.disk.map(q=>'<li>'+q+'</li>').join('')+'</ol></div><div class="box"><h3>Unsere Gesprächsregeln</h3><ul class="rules">'+RULES.map(r=>'<li>'+r+'</li>').join('')+'</ul></div></div>'+(s.widget2?'<div class="stage" style="margin-top:18px"><h3>'+(s.widget2.widget==='vote'?'Abstimmung':s.widget2.widget==='sort'?'Gemeinsam sortieren: Wofür darf man Tiere nutzen?':'Gemeinsam sammeln')+'</h3><div id="w2"></div></div>':'');
+  if(s.widget2)widget(document.getElementById('w2'),s.widget2,key+'b');
+ }
+ if(tab==='mat'){
+  let h='<div class="mat" id="mtext">'+s.mat.map(([a,b])=>'<h3>'+a+'</h3><blockquote>'+b+'</blockquote>').join('');
+  if(s.m1)h+='<div class="scroll"><table><thead><tr><th>Foto</th><th>Fragen</th></tr></thead><tbody>'+M1.map(([n,q],i)=>'<tr><td>'+(i+1)+'. '+n+'</td><td>'+q.join('<br>')+'</td></tr>').join('')+'<tr><td colspan="2"><b>Weiterführende Fragen:</b> Welche Tiere nutzen wir nicht? Warum nicht?</td></tr></tbody></table></div><p class="hint">Quelle: Philosophie &amp; Ethik in der Grundschule 1-2021, Wir und das Tier.</p>';
+  h+='<h3>Aufgaben</h3><ol>'+s.aufg.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  if(s.done)h+='<p class="mine">Deine eigenen Arbeitsblätter zu dieser Stunde kann ich hier einarbeiten, sobald du sie hochlädst.</p>';
+  p.innerHTML=h+'</div><div class="btns" style="margin-top:14px"><button class="btn pri" id="cp">Text kopieren</button><span class="hint" id="cpm"></span></div>';
+  document.getElementById('cp').onclick=()=>{const m=document.getElementById('cpm');try{navigator.clipboard.writeText(document.getElementById('mtext').innerText).then(()=>m.textContent='Kopiert.',()=>m.textContent='Kopieren wurde vom Browser blockiert.')}catch(x){m.textContent='Kopieren wurde vom Browser blockiert.'}};
+ }
+ if(tab==='tafel')p.innerHTML='<div class="tafel"><h3>'+s.tafel.t+'</h3><div class="tg">'+s.tafel.k.map(([h,x])=>'<div><b>'+h+'</b><p>'+x+'</p></div>').join('')+'</div><p style="margin-top:16px">'+s.tafel.f+'</p></div>';
+ if(tab==='ablauf')p.innerHTML='<div class="box"><div class="time">'+s.ablauf.map(([m,ph,x])=>'<span class="m">'+m+' Min.</span><span class="p">'+ph+'</span><span class="t">'+x+'</span>').join('')+'</div><p class="hint" style="margin-top:14px">Warme Dusche: Zum Abschluss sagen Kinder einander etwas Nettes über die Stunde oder über ihren Beitrag.</p></div>';
+}
+
+function nextLink(k,s){const n=T[k].stunden.find(x=>x.id===s.id+1);return n?'<a class="btn nxt" href="#'+k+'-'+n.id+'">Weiter zu Stunde '+n.id+' ›</a>':''}
+
+function widget(w,e,key,imp){
+ if(e.widget==='reveal'){
+  w.innerHTML='<div class="btns"><button class="btn pri" id="rv">Frage aufdecken</button></div>';
+  const b=w.querySelector('#rv');let open=false;b.onclick=()=>{open=!open;imp.textContent=open?e.impuls:e.stumm;b.textContent=open?'Wieder verdecken':'Frage aufdecken'};
+ }
+ if(e.widget==='collect'){
+  let it=store.get('c'+key,[]);
+  const draw=()=>{w.innerHTML='<div class="add"><input id="ci" placeholder="Grund oder Idee eintippen" aria-label="Eintrag">'+e.cols.map((c,i)=>'<button class="btn'+(i?'':' pri')+'" data-c="'+i+'">'+(e.cols.length>1?(i?'Rot':'Grün'):'Hinzufügen')+'</button>').join('')+'</div><div class="collect" style="margin-top:12px">'+e.cols.map((c,ci)=>'<div class="col"><h3>'+c+'</h3>'+it.map((x,i)=>x[0]===ci?'<div class="strip s'+(e.cols.length>1?ci:2)+'"><span>'+esc(x[1])+'</span><button data-d="'+i+'" aria-label="Entfernen">×</button></div>':'').join('')+'</div>').join('')+'</div>';
+   const inp=w.querySelector('#ci');
+   const add=ci=>{const v=inp.value.trim();if(!v)return;it.push([ci,v]);store.set('c'+key,it);draw();w.querySelector('#ci').focus()};
+   w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>add(+b.dataset.c));
+   inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();add(0)}};
+   w.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{it.splice(+b.dataset.d,1);store.set('c'+key,it);draw()})};
+  draw();
+ }
+ if(e.widget==='sort'){
+  let pos=store.get('s'+key,e.items.map(()=>0));if(pos.length!==e.items.length)pos=e.items.map(()=>0);
+  const n=e.cols.length;
+  const draw=()=>{w.innerHTML='<div class="sort">'+e.cols.map((c,ci)=>'<div class="col"><h3>'+c+'</h3>'+e.items.map((a,i)=>pos[i]===ci?'<button class="acard" data-i="'+i+'">'+a+'</button>':'').join('')+'</div>').join('')+'</div><div class="btns" style="margin-top:10px"><button class="btn" id="rs">Zurücksetzen</button><span class="hint">Antippen schiebt eine Karte in die nächste Spalte.</span></div>';
+   w.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pos[i]=(pos[i]+1)%n;store.set('s'+key,pos);draw()});
+   w.querySelector('#rs').onclick=()=>{pos=e.items.map(()=>0);store.set('s'+key,pos);draw()}};
+  draw();
+ }
+ if(e.widget==='vote'){
+  let v=store.get('v'+key,e.opts.map(()=>0));
+  const draw=()=>{const tot=v.reduce((a,b)=>a+b,0)||1;
+   w.innerHTML='<div class="vote">'+e.opts.map((o,i)=>'<div class="vrow"><button data-i="'+i+'">'+o+'</button><div class="bar"><i style="width:'+(v[i]/tot*100)+'%"></i></div><b>'+v[i]+'</b></div>').join('')+'</div><div class="btns" style="margin-top:10px"><button class="btn" id="rs">Zurücksetzen</button><span class="hint">Pro Kind einmal antippen.</span></div>';
+   w.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{v[+b.dataset.i]++;store.set('v'+key,v);draw()});
+   w.querySelector('#rs').onclick=()=>{v=e.opts.map(()=>0);store.set('v'+key,v);draw()}};
+  draw();
+ }
+ if(e.widget==='jobs'){
+  let mk=store.get('j'+key,JOBS.map(()=>0)),q=-1;if(mk.length!==JOBS.length)mk=JOBS.map(()=>0);
+  const draw=()=>{const g=mk.filter(x=>x===1).length,b=mk.filter(x=>x===2).length;
+   w.innerHTML='<div class="jobs'+(q<0?'':' f')+'"><div class="qrow">'+BIGQ.map((x,i)=>'<button data-q="'+i+'" aria-pressed="'+(i===q)+'">'+x[0]+'</button>').join('')+'</div><div class="cards">'+JOBS.map(([n,j,gr],i)=>'<div class="card'+(mk[i]===1?' g':mk[i]===2?' r':'')+(q>=0&&gr.includes(q)?' hi':'')+'"><div class="tx"><b>'+n+'</b><span>'+j+'</span></div><div class="mk"><button data-m="'+i+'" data-v="1" aria-pressed="'+(mk[i]===1)+'">gut</button><button class="neg" data-m="'+i+'" data-v="2" aria-pressed="'+(mk[i]===2)+'">schlecht</button></div></div>').join('')+'</div><div class="tally"><span><i style="background:var(--gr)"></i>gutes Gefühl: '+g+'</span><span><i style="background:var(--rd)"></i>schlechtes Gefühl: '+b+'</span><button class="btn" id="rs">Alles zurücksetzen</button></div></div>';
+   w.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{q=+x.dataset.q===q?-1:+x.dataset.q;draw()});
+   w.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{const i=+x.dataset.m,v=+x.dataset.v;mk[i]=mk[i]===v?0:v;store.set('j'+key,mk);draw()});
+   w.querySelector('#rs').onclick=()=>{mk=JOBS.map(()=>0);q=-1;store.set('j'+key,mk);draw()}};
+  draw();
+ }
+}
+
+function route(){
+ document.body.classList.remove('beaming');
+ const h=location.hash.slice(1)||'start',m=h.match(/^([a-z]+)(?:-(\d+))?$/);
+ if(m&&T[m[1]]){m[2]?lesson(m[1],+m[2]):topic(m[1])}else home();
+}
+window.addEventListener('hashchange',()=>{tab='ein';route();sc.scrollTop=0});
+route();
+}
+</script>
+</body>
+</html>
